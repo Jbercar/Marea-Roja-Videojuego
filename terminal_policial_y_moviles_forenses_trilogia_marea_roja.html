@@ -1,4 +1,4 @@
-<!DOCTYPE html>b
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -190,7 +190,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
         <div class="p-3 rounded-lg bg-[#0d1322] border border-[#1e293b] text-[11px] text-slate-400 space-y-1.5 font-mono-tech">
           <div class="flex justify-between">
             <span>IDENTIFICADOS:</span>
-            <span id="sidebar-id-count" class="text-sky-400 font-bold">0 / 16</span>
+            <span id="sidebar-id-count" class="text-sky-400 font-bold">0 / 20</span>
           </div>
           <div class="flex justify-between">
             <span>ANEXOS ABIERTOS:</span>
@@ -251,7 +251,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
             <p class="text-xs text-slate-400">Consulta individualizada por Nombre, Apellidos, DNI/NIE o Matrícula extraída de diligencias.</p>
           </div>
           <div class="px-3.5 py-1.5 rounded-lg bg-[#0d1322] border border-[#23314d] font-mono-tech text-xs text-sky-400">
-            EXPEDIENTE ACTIVO: <span id="pol-counter" class="font-bold">0 / 16 ciudadanos identificados</span>
+            EXPEDIENTE ACTIVO: <span id="pol-counter" class="font-bold">0 / 20 ciudadanos identificados</span>
           </div>
         </div>
 
@@ -274,7 +274,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
         <!-- Discovered Citizens Grid -->
         <div id="sigma-discovered-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div id="sigma-empty-state" class="col-span-full py-14 px-6 text-center bg-[#0d1322]/60 border border-dashed border-[#23314d] rounded-xl">
-            <p class="font-mono-tech text-sm text-slate-400">0 / 16 CIUDADANOS IDENTIFICADOS EN EL SUMARIO</p>
+            <p class="font-mono-tech text-sm text-slate-400">0 / 20 CIUDADANOS IDENTIFICADOS EN EL SUMARIO</p>
             <p class="text-xs text-slate-500 mt-1.5 max-w-md mx-auto">
               El registro permanece reservado. Introduzca identidades, DNIs o matrículas localizadas en los terminales incautados o en los atestados impresos para incorporar fichas al expediente.
             </p>
@@ -377,6 +377,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
               <option value="hector">Héctor Salgado (Abogado mercantilista de Navieras del Sur)</option>
               <option value="ramon">Ramón Domínguez (Socio capitalista en Gibraltar)</option>
               <option value="marcos">Marcos Tejada (Inspector de Capitanía Marítima)</option>
+              <option value="tomas">Tomás Herrera (Armador deportivo, amigo de Arturo)</option>
             </select>
           </div>
 
@@ -536,8 +537,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   }
 
   function updateCounters() {
-    document.getElementById('sidebar-id-count').textContent = `${state.discoveredCitizens.size} / 16`;
-    document.getElementById('pol-counter').textContent = `${state.discoveredCitizens.size} / 16 ciudadanos identificados`;
+    document.getElementById('sidebar-id-count').textContent = `${state.discoveredCitizens.size} / ${CITIZENS_DB.length}`;
+    document.getElementById('pol-counter').textContent = `${state.discoveredCitizens.size} / ${CITIZENS_DB.length} ciudadanos identificados`;
     const anexoCount = Object.values(state.unlockedAnexos).filter(Boolean).length;
     document.getElementById('sidebar-anexo-count').textContent = `${anexoCount} / 3`;
     document.getElementById('sidebar-ev-count').textContent = `${state.unlockedEvidence.size} / ${Object.keys(EVIDENCE_CATALOG).length}`;
@@ -942,7 +943,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   }
 
   state.chatOpen = {};
-  function avatar(n) { const h = [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 360; return `<div class="av" style="background:hsl(${h} 42% 36%)">${n.trim()[0]}</div>`; }
+  function avatar(n) {
+    const h = [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 360, slug = normalizeText(n.replace(/\s*\(.*\)/, '')).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    return `<div class="av" style="background:hsl(${h} 42% 36%);position:relative;overflow:hidden">${n.trim()[0]}<img src="fotos/${slug}.jpg" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>`;
+  }
   function backChat() { state.chatOpen[state.activeDevice] = false; renderUfedViewport(); }
   function renderUfedViewport() {
     const devKey = state.activeDevice, phone = PHONES_DATA[devKey], vp = document.getElementById('ufed-viewport');
@@ -1004,6 +1008,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   // MÓDULO 2: BASE DE DATOS CIEGA DE 16 CIUDADANOS (SIGMA-POL)
   // =========================================================================
   const CITIZENS_DB = [
+    { id: "mercedes", name: "Mercedes Lara Quintana", dni: "26.113.457-K", age: 46, address: "Calle Notario Luis Oliver 9, Marbella", job: "Secretaria de Dirección · Navieras del Sur S.A.", vehicle: "Seat León Blanco · Matrícula: 3390 JDW", record: "Sin antecedentes.", intel: "Gestionaba la agenda y el correo de Arturo Mendoza. Conocía todas las visitas previstas en la villa." },
+    { id: "fernando", name: "Fernando Ibarra Solís", dni: "33.870.215-B", age: 52, address: "Urb. Sotogrande Alto, San Roque (Cádiz)", job: "Director Financiero · Navieras del Sur S.A.", vehicle: "Volvo XC60 Azul · Matrícula: 5521 KTR", record: "Sin antecedentes.", intel: "Firmó las cuentas de 2008. Discutió con Arturo por el balance del tercer trimestre de 2026." },
+    { id: "ines", name: "Inés Duarte Pons", dni: "74.992.608-M", age: 38, address: "Calle Mármoles 22, Málaga", job: "Periodista de investigación · Diario Sur de Andalucía", vehicle: "Mini Cooper Rojo · Matrícula: 8842 HBN", record: "Sin antecedentes.", intel: "Llevaba meses investigando el vertido del San Telmo. Contactó con Arturo Mendoza el 10/11." },
+    { id: "julian", name: "Julián Cortés Medina", dni: "31.455.092-W", age: 67, address: "Calle Sancho IV 3, Tarifa (Cádiz)", job: "Capitán de la Marina Mercante (jubilado)", vehicle: "Land Rover Defender Verde · Matrícula: 2207 GBK", record: "Sin antecedentes. Declaró como testigo en la causa marítima de 2008.", intel: "Capitán del San Telmo en 2008. Rehuyó declarar sobre la tripulación y la carga." },
     {
       id: "hector",
       name: "Héctor Salgado Moncada",
@@ -1507,7 +1515,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
     }
 
     const checks = [
-      { ok: q1 === 'hector', label: "1. Autor intelectual (Héctor Salgado)" },
+      { ok: q1 === 'tomas', label: "1. Autor intelectual (Tomás Herrera)" },
       { ok: q2 === 'carlos', label: "2. Autor material (Carlos Bermúdez)" },
       { ok: q3 === 'santelmo', label: "3. Móvil real (Encubrimiento vertido San Telmo 2008 y desfalco offshore)" },
       { ok: q4 === 'falso', label: "4. Situación del lienzo (El cuadro sustraído era una réplica; el original estaba en la bóveda)" },
@@ -1522,9 +1530,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
       box.innerHTML = `
         <div class="p-5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 space-y-2.5">
           <div class="font-mono-tech text-sm font-bold text-emerald-300">✅ AUTO JUDICIAL VALIDADO AL 100% · OPERACIÓN MAREA ROJA RESUELTA · ${state.attempts === 1 ? 'INSPECTOR JEFE' : state.attempts <= 3 ? 'INSPECTOR' : 'AGENTE EN PRÁCTICAS'} (${state.attempts} intento/s)</div>
-          <p class="text-xs text-slate-200 leading-relaxed">
-            El Juzgado de Instrucción decreta prisión provisional comunicada y sin fianza para <strong>Héctor Salgado Moncada</strong> (como inductor y coautor) y <strong>Carlos Bermúdez Cifuentes</strong> (como ejecutor material del envenenamiento en Marbella, el homicidio e incendio en Algeciras y el asesinato de Valeria Gómez en Estepona) para evitar que saliera a la luz el desfalco de 1,42 millones en Gibraltar y la falsificación del vertido tóxico del carguero <em>San Telmo</em> (2008).
-          </p>
+          <p class="text-xs text-slate-200 leading-relaxed">El Juzgado decreta prisión provisional comunicada y sin fianza para <strong>Tomás Herrera Benítez</strong> (inductor y cerebro de la trama del San Telmo), <strong>Héctor Salgado Moncada</strong> (cooperador necesario y testaferro) y <strong>Carlos Bermúdez Cifuentes</strong> (ejecutor material en Marbella y Algeciras). El verdadero autor intelectual era el amigo que brindaba con Arturo hasta el último día.</p>
         </div>
       `;
     } else {
@@ -1534,7 +1540,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
           <ul class="text-xs text-slate-200 space-y-1 font-mono-tech mt-2">
             <li>El Juzgado no indica qué conclusiones fallan: contraste pruebas y declaraciones.</li>
           </ul>
-          <p class="text-xs text-slate-400 pt-2">Revise las declaraciones confrontadas en Sala de Interrogatorios y los Anexos A, B y C antes de volver a presentar el informe.</p>
+          <p class="text-xs text-slate-400 pt-2">Revise las declaraciones confrontadas en Sala de Interrogatorios y los Anexos A, B, C y D antes de volver a presentar el informe.</p>
         </div>
       `;
     }
@@ -1670,7 +1676,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   }
   function autoFindings() {
     const H = state.interrogationHistory, has = (k, r) => (H[k] || []).some(e => r.test(e.text || ''));
-    [['h15', 'hector', /Antenas/], ['h16', 'carlos', /Offshore/i], ['h17', 'sofia', /IND-MB01/]].forEach(([id, k, r]) => { if (!state.found[id] && has(k, r)) state.found[id] = true; });
+    [['h15', 'hector', /Antenas/], ['h16', 'carlos', /Offshore/i], ['h17', 'sofia', /IND-MB01/], ['h19', 'tomas', /Alborán Holdings/]].forEach(([id, k, r]) => { if (!state.found[id] && has(k, r)) state.found[id] = true; });
     if (state.act === 4) advance();
   }
   setInterval(autoFindings, 2000);
@@ -1682,6 +1688,28 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   const _ev = evaluateJudicialClosing; evaluateJudicialClosing = function () { _ev(); if (!/MAREA ROJA RESUELTA/.test(document.getElementById('mod-cierre').innerText)) addPen(180); };
   const _sd = selectDevice; selectDevice = function (k) { if (state.act < ({ mateo: 2, valeria: 3 }[k] || 1)) { toast('Terminal sin autorización judicial todavía. Complete los hallazgos del acto.'); return; } _sd(k); };
   const _mt = switchMainTab; switchMainTab = function (k, b) { if (state.act < (TABACT[k] || 1)) { toast('Módulo bloqueado: complete los hallazgos del acto actual (📋).'); return; } _mt(k, b); };
+  P.arturo.chats[4].messages.push(
+    { dir: 'in', time: '14/11 · 17:48', text: 'Arturo, he pasado a verte y no te he pillado. Le he dejado a Sofía una botella de coñac del 82 que me trajeron de Jerez. Pruébala esta noche, ¡y brindamos por el Alborán II!' },
+    { dir: 'out', time: '14/11 · 18:02', text: 'Gracias, Tomás. Esta noche tengo visita, la abro luego.' },
+    { dir: 'in', time: '14/11 · 18:05', text: '¿Visita? ¿No será el abogado? Hazme caso: no hagas nada precipitado hasta el lunes. Hablamos antes de ir a Fiscalía.' },
+    { dir: 'out', time: '14/11 · 18:07', text: 'Está decidido. El lunes a primera hora. Ni tú ni nadie me va a parar.' });
+  Object.assign(EVIDENCE_CATALOG, { ev_alboran: { id: 'ev_alboran', label: 'Anexo D · Registro Mercantil de Gibraltar: Alborán Holdings Ltd. (titular real Tomás Herrera; apoderado Héctor Salgado)' } });
+  function addAnexoD() {
+    if (ANEXOS_DATA.some(a => a.key === 'D')) return;
+    ANEXOS_DATA.push({ key: 'D', code: 'ALBORANII', alt: ['ALBORAN2'], title: 'ANEXO D · REGISTRO MERCANTIL DE GIBRALTAR (ALBORÁN HOLDINGS)', desc: 'Titularidad real de las cuentas de la trama. Clave: nombre completo, sin espacios, del velero del mejor amigo de Arturo.', evidenceUnlock: 'ev_alboran',
+      content: `<div class="space-y-2 text-xs text-slate-200 leading-relaxed"><p><strong class="text-sky-400 font-mono-tech">ALBORÁN HOLDINGS LTD. (Gibraltar)</strong><br>• Titular real (beneficial owner, 100 %): <strong>Tomás Herrera Benítez</strong>.<br>• Apoderado y firmante autorizado: <strong>Héctor Salgado Moncada</strong>.</p><p><strong class="text-sky-400 font-mono-tech">MOVIMIENTOS RELEVANTES</strong><br>• 2008: cobro de la carga del San Telmo desviada, ingresado en esta sociedad.<br>• 13/11/2026 · 17:10h: orden de transferencia de 180.000 € a Carlos Bermúdez, firmada por Salgado «por instrucción del titular real».</p></div>` });
+    renderAnexos();
+  }
+  const _adv = advance; advance = function () { const a = state.act; _adv(); if (state.act !== a && state.act >= 4) addAnexoD(); };
+  HALL.push({ id: 'h18', act: 4, q: '¿Quién es el titular real de Alborán Holdings Ltd.? (Anexo D)', a: ['herrera', 'tomas'], inc: 1, s: 'Tomás Herrera' }, { id: 'h19', act: 4, auto: 1, q: 'Confronte a Tomás Herrera con el Anexo D' });
+  INTERROGATION_SCRIPTS.tomas = { defaultLie: 'Arturo era mi hermano de mar. Pasé a dejarle una botella de regalo y me fui a Sotogrande. Estoy destrozado.', responses: {
+    ev_decantador: 'Era un Gran Reserva que le regalé. ¿Insinúa algo? Yo ni siquiera subí al despacho.',
+    ev_alboran: '(Largo silencio) Arturo iba a hundirnos a todos por una conciencia tardía. No levanté la mano contra nadie: solo hice que las cosas ocurrieran.' } };
+  Object.assign(INTERROGATION_SCRIPTS.hector.responses, { ev_alboran: '(Se derrumba) Yo solo firmaba lo que Tomás me ponía delante. El vertido de 2008 fue idea suya y la botella la trajo él. Cuando Arturo quiso confesar, me dijo: o calla o caemos todos.' });
+  Object.assign(INTERROGATION_SCRIPTS.carlos.responses, { ev_alboran: 'Las órdenes llegaban por el señor Salgado, pero venían de don Tomás. Lo quería todo limpio antes del lunes.' });
+  CALLS.push(
+    { id: 'c12', when: () => state.act >= 3, who: 'Mercedes Lara', num: 'Secretaria de Dirección · Navieras del Sur', lines: [['c', 'Soy Mercedes, la secretaria del señor Mendoza. Cuando vi las noticias recordé algo: el sábado por la tarde subieron al despacho una botella de coñac que no era la habitual de la bodega.'], ['y', '¿Quién la trajo?'], ['c', 'Un amigo suyo, creo. Lo dejó a la gobernanta. No quiero acusar a nadie, pero me quedé inquieta.']] },
+    { id: 'c13', when: () => state.act >= 4, who: 'Inés Duarte', num: 'Diario Sur · Investigación', lines: [['c', 'Soy periodista y llevo meses con el vertido del San Telmo. Hay un cuarto anexo en su dosier: el registro de Gibraltar. La clave no está en ningún papel: Arturo la guardaba en la cabeza de alguien de su confianza.'], ['c', 'No se fíe de quien más cerca estuvo de él. Y no me cite.']] });
   const SAVE_KEY = 'marea_roja_v2';
   function saveState() {
     try {
@@ -1714,6 +1742,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   renderDiscoveredCitizens();
   refreshSuspectSelect();
   refreshEvidenceSelect();
+  CITIZENS_DB.forEach(c => { state.interrogationHistory[c.id] = state.interrogationHistory[c.id] || []; });
+  if (state.act >= 4) addAnexoD();
   ui('');
   bootInit();
   const WT = { ufed: 'UFED Reader 4PA — Extracciones lógicas', sigmapol: 'SIGMA-POL — Filiación y vehículos', anexos: 'Bóveda judicial — AES-256', interrogatorios: 'Sala UDEV-02 — ● REC', cierre: 'Juzgado de Instrucción — Auto' };
