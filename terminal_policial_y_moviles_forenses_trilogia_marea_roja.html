@@ -86,16 +86,38 @@
       background-image: radial-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px);
       background-size: 22px 22px;
     }
-  </style>
+  
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.5))}
+.phone{width:min(100%,370px);margin:0 auto;border-radius:44px;padding:11px;background:linear-gradient(145deg,#2c3347,#0a0d15);box-shadow:0 0 0 2px #3b4358,0 30px 70px rgba(0,0,0,.7)}
+.screen{position:relative;border-radius:34px;overflow:hidden;height:590px;display:flex;flex-direction:column;background:#0b141a;color:#e9edef}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:92px;height:22px;border-radius:12px;background:#000;z-index:5}
+.sbar{display:flex;justify-content:space-between;padding:11px 26px 7px;font-size:11px;font-weight:600;background:#202c33}
+.wa-head{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#202c33;border-bottom:1px solid #2a3942}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex:none}
+.wall{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:5px;background:#0b141a radial-gradient(rgba(255,255,255,.03) 1px,transparent 1px);background-size:18px 18px}
+.msg{max-width:82%;padding:6px 9px 4px;border-radius:9px;font-size:13px;line-height:1.35}
+.msg.in{align-self:flex-start;background:#202c33;border-top-left-radius:2px}
+.msg.out{align-self:flex-end;background:#005c4b;border-top-right-radius:2px}
+.mt{display:block;text-align:right;font-size:10px;opacity:.6;margin-top:1px}.tk{color:#53bdeb}
+.dsep{align-self:center;font-size:10px;background:#182229;color:#8696a0;padding:2px 10px;border-radius:8px;margin:6px 0}
+.tabbar{display:flex;background:#202c33;border-top:1px solid #2a3942}
+.tabbar button{flex:1;padding:9px 0 12px;font-size:11px;color:#8696a0;cursor:pointer}.tabbar button.on{color:#25d366;font-weight:700}
+.row{display:flex;gap:11px;padding:10px 14px;border-bottom:1px solid #1d2a31;cursor:pointer}.row:hover{background:#111b21}
+.pnote{background:#f6e27a;color:#3a3200;border-radius:6px;padding:10px 12px;margin:10px;box-shadow:0 3px 8px rgba(0,0,0,.4);font-size:12px}
+.callcard,.calldlg{position:fixed;z-index:75;right:14px;bottom:14px;width:min(94vw,360px);background:#101a2e;border:1px solid #38bdf8;border-radius:16px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+.callcard{display:flex;align-items:center;gap:10px;animation:ringp 1s infinite}
+@keyframes ringp{50%{box-shadow:0 0 0 6px rgba(56,189,248,.25)}}
+.ans,.rej{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#04111f;cursor:pointer}.ans{background:#25d366}.rej{background:#ef4444;color:#fff}
+.cl{font-size:12px;padding:7px 10px;border-radius:10px;margin:5px 0;max-width:90%}.cl.c{background:#19243b}.cl.y{background:#0c4a6e;margin-left:auto}
+</style>
 </head>
 <body class="tactical-grid">
 
+  <div class="text-center text-[10px] tracking-[.3em] py-0.5 bg-red-900/70 text-red-100 font-mono-tech">CONFIDENCIAL · SUMARIO SECRETO · USO EXCLUSIVO POLICIAL</div>
   <!-- TOP STATUS BAR -->
   <header class="bg-[#050811] border-b border-[#1e293b] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400 font-mono-tech font-bold text-sm">
-        S7
-      </div>
+      <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400 font-mono-tech font-bold text-sm"><svg viewBox="0 0 24 24" class="w-9 h-9 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M12 7l1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z"/></svg></div>
       <div>
         <div class="flex items-center gap-2">
           <span class="font-mono-tech font-bold text-sm tracking-wider text-slate-100">SIGMA-OS v7.0</span>
@@ -110,6 +132,8 @@
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>ENLACE CIFRADO: ACTIVO</span>
       </div>
+      <div class="hidden lg:block text-right leading-tight text-[11px] text-slate-400"><div class="text-slate-200">Inspector Jefe · Carnet 117.482</div><div>Grupo de Homicidios · UDEV Málaga</div></div>
+      <button onclick="openCallLog()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-sky-500/40 text-sky-300 text-[11px] font-mono-tech cursor-pointer">📞 Llamadas (<span id="call-count">0</span>)</button>
       <button onclick="resetCase()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-[#23314d] text-slate-400 hover:text-red-300 text-[11px] font-mono-tech cursor-pointer">Reiniciar caso</button>
       <div id="clock-display" class="px-3 py-1.5 rounded-md bg-[#0d1322] border border-[#23314d] text-sky-400">
         18/11/2026 · 09:42:10
@@ -402,6 +426,13 @@
     </main>
   </div>
 
+<div id="call-ui"></div>
+<div id="boot" style="position:fixed;inset:0;z-index:80;background:#050811;display:flex;align-items:center;justify-content:center;padding:20px">
+ <div class="w-full max-w-md font-mono-tech text-xs text-slate-300 space-y-4">
+  <div class="flex items-center gap-3"><svg viewBox="0 0 24 24" class="w-12 h-12 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M12 7l1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z"/></svg><div><div class="text-sky-300 text-sm font-bold">CUERPO NACIONAL DE POLICÍA</div><div>Policía Judicial · UDEV Málaga · SIGMA-OS v7.0</div></div></div>
+  <div id="boot-log" class="h-24 text-slate-400"></div>
+  <div class="border border-[#23314d] rounded-lg p-3 space-y-2 bg-[#0d1322]"><div>AGENTE: Inspector Jefe · Carnet 117.482</div><div>CLAVE: ••••••••••</div><button onclick="enterSystem()" class="w-full py-2 rounded bg-sky-500 text-slate-950 font-bold cursor-pointer">ACCEDER AL SISTEMA</button></div>
+  <p class="text-[10px] text-slate-500">Acceso monitorizado y registrado. El uso indebido es delito.</p></div></div>
 <script>
   // =========================================================================
   // ESTADO GLOBAL DE LA INVESTIGACIÓN
@@ -813,6 +844,62 @@
     }
   };
 
+  const mk = (contact, role, rows) => ({ contact, role, messages: rows.map(r => ({ dir: r[0], time: r[1], text: r[2] })) });
+  const P = PHONES_DATA;
+  P.arturo.chats.push(
+    mk('Mamá Pilar', 'Familia · Madre', [
+      ['in','12/11 · 21:05','Hijo, te llamé y no contestabas. ¿Todo bien? Te noté raro el domingo.'],
+      ['out','12/11 · 21:20','Todo bien, mamá. Cosas del trabajo, ya te contaré.'],
+      ['in','12/11 · 21:22','Tú siempre igual. Acuérdate de la pastilla del corazón.'],
+      ['out','12/11 · 21:30','Se me ha olvidado dos veces esta semana. Prometo portarme bien.'],
+      ['in','13/11 · 09:05','Y come algo que no sea solo café. Un beso fuerte, mi niño.'],
+      ['out','13/11 · 09:30','Otro para ti. El domingo paso a verte si puedo.'],
+      ['in','15/11 · 08:10','Hijo, me ha llamado Elena llorando. Contesta, por favor.']]),
+    mk('Paco Ledesma (Vecino · Pádel)', 'Amigos · Punta Negra', [
+      ['in','11/11 · 18:20','Arturo, el jueves pista a las 19:00 ¿te apuntas?'],
+      ['out','11/11 · 18:35','Esta semana no, Paco. Tengo la cabeza en otra parte.'],
+      ['in','11/11 · 18:36','Ya me lo ha dicho Tomás, que andas con papeles. Cuídate, hombre.'],
+      ['in','14/11 · 17:30','Esta tarde he visto a Tomás por Punta Negra con el Porsche, ¿venía a verte?'],
+      ['out','14/11 · 17:41','No que yo sepa. Habrá ido al club.'],
+      ['in','15/11 · 09:12','Arturo, acabo de ver las noticias... Dios mío. Si necesitas algo, estoy aquí.']]));
+  const pre = (ch, rows) => { ch.messages = rows.map(r => ({ dir: r[0], time: r[1], text: r[2] })).concat(ch.messages.filter(m => !Array.isArray(m))); };
+  pre(P.arturo.chats[3], [['in','10/11 · 21:00','¡Papá! Ya tengo el turno de Navidad, caigo el 23.'],['out','10/11 · 21:15','Perfecto, tu habitación sigue igual.'],['in','10/11 · 21:16','No toques mis libros de anatomía jajaja.']]);
+  pre(P.arturo.chats[4], [['in','09/11 · 20:30','Arturo, ¿cenamos el jueves en el club? Invita Gonzalo.'],['out','09/11 · 20:45','Si puedo. Ando liado, pero te aviso.'],['in','09/11 · 20:46','Siempre igual. Aviso al camarero entonces.']]);
+  P.mateo.chats.push(
+    mk('Mamá Rosario', 'Familia · Madre', [
+      ['in','13/11 · 20:00','Mateo, el domingo es el santo de tu padre. Haz el favor de venir a comer.'],
+      ['out','13/11 · 20:12','Voy, mamá. Llevo el postre.'],
+      ['in','13/11 · 20:13','No traigas tarta del puerto, que la última era de ayer.'],
+      ['out','13/11 · 20:20','Jajaja, la compro en la pastelería de la plaza.'],
+      ['in','15/11 · 22:40','Hijo, ¿ya estás en casa? Nuria dice que has vuelto a la oficina.'],
+      ['out','15/11 · 22:45','Un momento, mamá. Termino unos papeles y me acuesto.'],
+      ['in','16/11 · 02:35','Mateo, por favor, contesta a tu hermana. Estamos preocupados.']]),
+    mk('Rober (Pesca)', 'Amigos · Pesca', [
+      ['in','12/11 · 19:05','Mateo, el sábado que viene salimos a por lubina, ¿te animas?'],
+      ['out','12/11 · 19:20','Si el trabajo me deja, me apunto. Llevo yo el cebo.'],
+      ['in','12/11 · 19:22','Perfecto. Diego también viene, con la caña nueva.'],
+      ['out','12/11 · 19:30','Que no se beba el vino antes de zarpar, como el mes pasado.'],
+      ['in','15/11 · 20:10','¿Sigues en pie? He visto lo del magnate de Marbella en las noticias, tu cliente, ¿no?'],
+      ['out','15/11 · 20:25','Sí, es un lío. Ya te cuento otro día.'],
+      ['in','15/11 · 20:26','Ánimo, amigo. Avísame si necesitas algo.']]));
+  pre(P.mateo.chats[2], [['in','13/11 · 12:00','Mateo, ¿llevas tú el vino el domingo o lo pongo yo?'],['out','13/11 · 12:10','Yo llevo el tinto, tú el blanco.'],['in','13/11 · 12:11','Hecho. Mamá ya ha comprado el pescado.']]);
+  P.valeria.chats.push(
+    mk('Marta Ibáñez', 'Amigas · Madrid', [
+      ['in','13/11 · 22:10','Valeria, ¿cómo va la costa? Mándame foto de la playa, que aquí llueve.'],
+      ['out','13/11 · 22:30','Lo que veo es paseo marítimo con prisas y reuniones, nada de playa.'],
+      ['in','13/11 · 22:31','Pobrecita. ¿Qué tal el cuadro que vas a vender?'],
+      ['out','13/11 · 22:40','Complicado. Hay demasiada gente metida en esto, ya te cuento.'],
+      ['in','14/11 · 10:05','Cuando vuelvas hacemos cena en mi casa, que he estrenado cocina.'],
+      ['out','14/11 · 10:20','Trato hecho. Llevo yo el vino.'],
+      ['in','17/11 · 10:30','Valeria, Isabel me dice que no has embarcado. ¿Dónde estás?']]),
+    mk('Mamá Julia', 'Familia · Madre', [
+      ['in','14/11 · 20:00','Hija, ¿cenas bien? Me dijo Isabel que andas mucho por ahí.'],
+      ['out','14/11 · 20:15','Cenando algo en el hotel, mamá. Estoy bien.'],
+      ['in','14/11 · 20:16','Avísame cuando aterrices de vuelta, que me preocupo.'],
+      ['out','14/11 · 20:20','Te aviso el martes por la noche, te lo prometo.'],
+      ['in','17/11 · 11:00','Hija, me llama Isabel angustiada. Contesta, por favor.']]));
+  pre(P.valeria.chats[2], [['in','12/11 · 18:00','Prima, he visto un vestido para la cena del 20, ¿me acompañas?'],['out','12/11 · 18:12','Cuando vuelva de Málaga, sin falta.'],['in','12/11 · 18:13','Te mando fotos del modelo, dime si te gusta.']]);
+
   function selectDevice(devKey) {
     state.activeDevice = devKey;
     state.activePhoneSubTab = 'chats';
@@ -841,135 +928,52 @@
     }
   }
 
+  state.chatOpen = {};
+  function avatar(n) { const h = [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % 360; return `<div class="av" style="background:hsl(${h} 42% 36%)">${n.trim()[0]}</div>`; }
+  function backChat() { state.chatOpen[state.activeDevice] = false; renderUfedViewport(); }
   function renderUfedViewport() {
-    const devKey = state.activeDevice;
-    const phone = PHONES_DATA[devKey];
-    const vp = document.getElementById('ufed-viewport');
-
-    // Locked Screen
+    const devKey = state.activeDevice, phone = PHONES_DATA[devKey], vp = document.getElementById('ufed-viewport');
+    const clk = (document.getElementById('clock-display').textContent.match(/\d\d:\d\d/) || ['09:42'])[0];
+    const sbar = `<div class="notch"></div><div class="sbar"><span>${clk}</span><span>5G ▂▄▆ 🔋 63%</span></div>`;
     if (!state.unlockedDevices[devKey]) {
-      vp.innerHTML = `
+      vp.innerHTML = `<div class="flex-1 overflow-auto py-5"><div class="phone"><div class="screen">${sbar}
         <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-400 mb-4">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </div>
-          <h2 class="font-mono-tech text-base font-bold text-slate-100">${phone.title}</h2>
-          <p class="font-mono-tech text-xs text-slate-400 mt-1">IMEI: ${phone.imei} · LÍNEA: ${phone.number}</p>
-          <p class="text-xs text-amber-300/90 mt-3 max-w-md">${phone.pinHint}</p>
-
-          <form onsubmit="unlockDevicePin(event, '${devKey}')" class="mt-5 flex items-center gap-2">
-            <input type="text" id="ufed-pin-input" maxlength="4" placeholder="PIN (4 dígitos)" class="w-40 text-center tracking-[0.35em] font-mono-tech text-base bg-[#070b14] border border-[#283859] rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400" />
-            <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs font-mono-tech cursor-pointer">
-              DESBLOQUEAR
-            </button>
+          <div class="text-5xl font-light">${clk}</div><div class="text-xs text-slate-400 mb-5">${phone.number}</div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-400 mb-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <h2 class="font-mono-tech text-sm font-bold">${phone.title}</h2>
+          <p class="font-mono-tech text-[10px] text-slate-400 mt-1">IMEI: ${phone.imei}</p>
+          <p class="text-xs text-amber-300/90 mt-3">${phone.pinHint}</p>
+          <form onsubmit="unlockDevicePin(event, '${devKey}')" class="mt-4 flex items-center gap-2">
+            <input type="text" id="ufed-pin-input" maxlength="4" placeholder="PIN" class="w-28 text-center tracking-[0.35em] font-mono-tech text-base bg-[#070b14] border border-[#283859] rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-sky-400" />
+            <button type="submit" class="px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs font-mono-tech cursor-pointer">DESBLOQUEAR</button>
           </form>
           <div id="ufed-pin-feedback" class="mt-3 text-xs font-mono-tech text-red-400 min-h-[18px]"></div>
-        </div>
-      `;
+        </div></div></div></div>`;
       return;
     }
-
-    // Check if active chat triggers an evidence item
-    if (state.activePhoneSubTab === 'chats') {
-      const activeChat = phone.chats[state.activeChatIndex[devKey]];
-      if (activeChat && activeChat.evidenceTrigger) {
-        registerEvidence(activeChat.evidenceTrigger);
-      }
+    const tab = state.activePhoneSubTab, open = state.chatOpen[devKey];
+    let head = '', body = '';
+    if (tab === 'chats' && open) {
+      const c = phone.chats[state.activeChatIndex[devKey]]; let last = '';
+      head = `<div class="wa-head"><button onclick="backChat()" class="text-2xl px-1 cursor-pointer">‹</button>${avatar(c.contact)}<div class="leading-tight"><div class="text-sm font-semibold">${c.contact}</div><div class="text-[11px] text-slate-400">${c.role}</div></div></div>`;
+      body = '<div class="wall">' + c.messages.map(m => { const [d, t] = m.time.split(' · '); let sep = ''; if (d !== last) { last = d; sep = `<div class="dsep">${d}/2026</div>`; } return sep + `<div class="msg ${m.dir}">${m.text}<span class="mt">${t}${m.dir === 'out' ? ' <span class="tk">✓✓</span>' : ''}</span></div>`; }).join('') + '</div>';
+    } else if (tab === 'chats') {
+      head = '<div class="wa-head"><b class="text-base">Chats</b></div>';
+      body = '<div class="flex-1 overflow-y-auto">' + phone.chats.map((c, i) => { const m = c.messages[c.messages.length - 1]; return `<div class="row" onclick="selectChat(${i})">${avatar(c.contact)}<div class="min-w-0 flex-1"><div class="flex justify-between"><b class="text-sm">${c.contact}</b><span class="text-[10px] text-slate-400">${m.time.split(' · ')[0]}</span></div><div class="text-xs text-slate-400 truncate">${m.text}</div></div></div>`; }).join('') + '</div>';
+    } else if (tab === 'calls') {
+      head = '<div class="wa-head"><b class="text-base">Teléfono · Recientes</b></div>';
+      body = '<div class="flex-1 overflow-y-auto">' + phone.calls.map(c => { const col = c.type === 'Perdida' ? '#f15c6d' : c.type === 'Entrante' ? '#25d366' : '#53bdeb'; return `<div class="row" style="cursor:default">${avatar(c.contact)}<div class="flex-1"><div class="text-sm font-semibold">${c.contact}</div><div class="text-[11px]" style="color:${col}">${c.type === 'Saliente' ? '↗' : '↙'} ${c.type} · ${c.date}</div></div><span class="text-[11px] text-slate-400 self-center">${c.duration}</span></div>`; }).join('') + '</div>';
+    } else {
+      head = '<div class="wa-head" style="background:#4a3f0a"><b class="text-base">Notas</b></div>';
+      body = '<div class="flex-1 overflow-y-auto">' + phone.notes.map(n => `<div class="pnote"><div class="flex justify-between font-bold mb-1"><span>${n.title}</span><span class="text-[10px] opacity-60">${n.date}</span></div><div class="whitespace-pre-line">${n.body}</div></div>`).join('') + '</div>';
     }
-
-    // Header + 3 Sub-tabs (NO GALLERY)
-    let html = `
-      <div class="bg-[#11192e] border-b border-[#23314d] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span class="font-mono-tech text-sm font-bold text-slate-100">${phone.title}</span>
-          <span class="font-mono-tech text-xs text-slate-400 ml-3">${phone.number}</span>
-        </div>
-        <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-          EXTRACCIÓN COMPLETADA
-        </span>
-      </div>
-
-      <div class="flex bg-[#090e1a] border-b border-[#23314d] font-mono-tech text-xs">
-        <button onclick="switchPhoneSubTab('chats')" class="flex-1 py-2.5 text-center border-b-2 transition cursor-pointer ${state.activePhoneSubTab === 'chats' ? 'border-sky-400 text-sky-300 bg-sky-500/10 font-bold' : 'border-transparent text-slate-400 hover:text-slate-200'}">
-          CHATS (${phone.chats.length})
-        </button>
-        <button onclick="switchPhoneSubTab('calls')" class="flex-1 py-2.5 text-center border-b-2 transition cursor-pointer ${state.activePhoneSubTab === 'calls' ? 'border-sky-400 text-sky-300 bg-sky-500/10 font-bold' : 'border-transparent text-slate-400 hover:text-slate-200'}">
-          LLAMADAS (${phone.calls.length})
-        </button>
-        <button onclick="switchPhoneSubTab('notes')" class="flex-1 py-2.5 text-center border-b-2 transition cursor-pointer ${state.activePhoneSubTab === 'notes' ? 'border-sky-400 text-sky-300 bg-sky-500/10 font-bold' : 'border-transparent text-slate-400 hover:text-slate-200'}">
-          NOTAS (${phone.notes.length})
-        </button>
-      </div>
-    `;
-
-    if (state.activePhoneSubTab === 'chats') {
-      const idx = state.activeChatIndex[devKey];
-      const activeChat = phone.chats[idx];
-      html += `
-        <div class="flex-1 flex flex-col md:flex-row min-h-0">
-          <div class="w-full md:w-72 border-b md:border-b-0 md:border-r border-[#23314d] bg-[#0a0f1c] overflow-y-auto shrink-0 max-h-44 md:max-h-none">
-            ${phone.chats.map((c, i) => `
-              <div onclick="selectChat(${i})" class="p-3 border-b border-[#172036] cursor-pointer transition ${i === idx ? 'bg-[#17233c] border-l-2 border-l-sky-400' : 'hover:bg-[#11192c]'}">
-                <div class="text-xs font-bold text-slate-100">${c.contact}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${c.role}</div>
-              </div>
-            `).join('')}
-          </div>
-          <div class="flex-1 flex flex-col min-h-0 bg-[#070b14]">
-            <div class="px-4 py-2 bg-[#0d1322] border-b border-[#1e293b] flex items-center justify-between">
-              <span class="text-xs font-bold text-sky-300">${activeChat.contact}</span>
-              <span class="text-[11px] font-mono-tech text-slate-500">${activeChat.role}</span>
-            </div>
-            <div class="flex-1 p-4 overflow-y-auto space-y-2.5 flex flex-col">
-              ${activeChat.messages.map(m => `
-                <div class="max-w-[82%] px-3.5 py-2.5 rounded-xl text-xs leading-relaxed ${m.dir === 'in' ? 'self-start bubble-in' : 'self-end bubble-out'}">
-                  <div>${m.text}</div>
-                  <div class="text-[10px] opacity-65 font-mono-tech text-right mt-1">${m.time}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    } else if (state.activePhoneSubTab === 'calls') {
-      html += `
-        <div class="flex-1 overflow-y-auto divide-y divide-[#172036]">
-          ${phone.calls.map(c => {
-            const color = c.type === 'Perdida' ? 'text-red-400' : (c.type === 'Entrante' ? 'text-emerald-400' : 'text-sky-400');
-            return `
-              <div class="px-5 py-3.5 flex items-center justify-between hover:bg-[#0f1629]">
-                <div>
-                  <div class="text-sm font-semibold text-slate-100">${c.contact}</div>
-                  <div class="text-xs font-mono-tech mt-0.5">
-                    <span class="${color} font-bold">${c.type.toUpperCase()}</span>
-                    <span class="text-slate-400 ml-2">${c.date}</span>
-                  </div>
-                </div>
-                <span class="font-mono-tech text-xs px-2.5 py-1 rounded bg-[#131c31] border border-[#23314d] text-slate-300">
-                  ${c.duration}
-                </span>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    } else if (state.activePhoneSubTab === 'notes') {
-      html += `
-        <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-2 gap-4 content-start">
-          ${phone.notes.map(n => `
-            <div class="p-4 rounded-xl bg-[#0f1629] border border-[#23314d]">
-              <div class="flex items-center justify-between border-b border-[#1e293b] pb-2 mb-2.5">
-                <span class="font-mono-tech text-xs font-bold text-amber-300">${n.title}</span>
-                <span class="font-mono-tech text-[10px] text-slate-500">${n.date}</span>
-              </div>
-              <p class="text-xs text-slate-200 whitespace-pre-line leading-relaxed">${n.body}</p>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    vp.innerHTML = html;
+    const tb = (k, l, n) => `<button onclick="switchPhoneSubTab('${k}')" class="${tab === k ? 'on' : ''}">${l} (${n})</button>`;
+    vp.innerHTML = `<div class="bg-[#11192e] border-b border-[#23314d] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div><span class="font-mono-tech text-sm font-bold text-slate-100">${phone.title}</span><span class="font-mono-tech text-xs text-slate-400 ml-3">${phone.number}</span></div>
+        <span class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">EXTRACCIÓN COMPLETADA</span></div>
+      <div class="flex-1 overflow-auto py-5"><div class="phone"><div class="screen">${sbar}${head}${body}
+        <div class="tabbar">${tb('chats', 'Chats', phone.chats.length)}${tb('calls', 'Llamadas', phone.calls.length)}${tb('notes', 'Notas', phone.notes.length)}</div></div></div></div>`;
+    const w = vp.querySelector('.wall'); if (w) w.scrollTop = w.scrollHeight;
   }
 
   function switchPhoneSubTab(subTab) {
@@ -978,7 +982,8 @@
   }
 
   function selectChat(idx) {
-    state.activeChatIndex[state.activeDevice] = idx;
+    state.activeChatIndex[state.activeDevice] = idx; state.chatOpen[state.activeDevice] = true;
+    { const ch = PHONES_DATA[state.activeDevice].chats[idx]; if (ch && ch.evidenceTrigger) registerEvidence(ch.evidenceTrigger); }
     renderUfedViewport();
   }
 
@@ -1544,10 +1549,54 @@
 
   // Inicialización
   renderUfedViewport();
+  const CALLS = [
+    { id: 'c1', at: 45, who: 'Cmdte. Ortega', num: 'Jefatura UDEV · ext. 2201', lines: [['c','Inspector, soy Ortega. El juez de guardia exige el informe conclusivo. Tres escenas, un hilo común: el San Telmo.'],['y','Entendido, comisario. Estoy cruzando móviles y atestados.'],['c','Los anexos están cifrados: las claves salen de los teléfonos y del dosier. Y no se fíe de las primeras declaraciones.']] },
+    { id: 'c2', at: 150, who: 'Elena Navarro', num: '+34 6•• •• 41 07', lines: [['c','(Llorando) Inspector, soy Elena. Arturo y yo hablábamos de divorcio, pero jamás le habría hecho daño.'],['y','Señora Navarro, ¿por qué me llama?'],['c','Mire a Sofía, la gobernanta. Era la única que le subía el coñac. Nunca me gustó esa mujer.']] },
+    { id: 'c3', at: 280, who: 'Número oculto', num: 'Sin identificar', lines: [['c','(Voz distorsionada) Dejen de perder el tiempo con el abogado. Ramón Domínguez, el de Gibraltar, llevaba meses queriendo ver muerto a Arturo.'],['y','¿Quién es usted? ¿Puede identificarse?'],['c','(Cuelga)']] },
+    { id: 'c4', when: () => state.unlockedDevices.mateo, who: 'Nuria Blanco', num: '+34 6•• •• 29 91', lines: [['c','Soy Nuria, la hermana de Mateo. Tenía miedo desde que murió Arturo Mendoza. ¿Hay alguna llamada rara en su teléfono?'],['y','Sí: Carlos Bermúdez, a las 00:38 de esa noche.'],['c','Ese nombre... Mateo lo mencionó. El de seguridad de Miramar.']] },
+    { id: 'c5', when: () => state.unlockedAnexos.A, who: 'Laboratorio Central', num: 'Criminalística · ext. 3310', lines: [['c','La huella palmar del marco de Estepona: varón con antecedentes portuarios en Algeciras.'],['y','¿Tiene nombre?'],['c','No sin que lo crucen ustedes en SIGMA-POL. Revisen antecedentes de 2009 en recinto portuario.']] },
+    { id: 'c6', at: 420, who: 'Ramón Domínguez', num: 'Fletamentos Gibraltar Ltd.', lines: [['c','Me dicen que mi nombre aparece en su investigación. Mi abogado les llamará, pero le adelanto algo: Héctor Salgado estuvo conmigo el sábado a las once de la noche, en mi casa del Paseo de Reding.'],['y','¿Está seguro de la hora?'],['c','Absolutamente. Héctor es incapaz de hacer daño a nadie.']] },
+    { id: 'c7', when: () => state.unlockedDevices.valeria, who: 'Isabel Crespo', num: '+34 6•• •• 40 11', lines: [['c','Inspector, soy la prima de Valeria. Tenía miedo, pero no de su socio: de un abogado de Marbella que no paraba de escribirle.'],['y','¿Le dio algún nombre?'],['c','Solo el apellido: Salgado.']] }
+  ];
+  const t0 = Date.now(); let activeCall = null, ringT = null, lineT = null, lastCall = 0; const callsDone = [];
+  const ui = h => { document.getElementById('call-ui').innerHTML = h; document.getElementById('call-count').textContent = callsDone.length; };
+  const callBy = id => CALLS.find(c => c.id === id);
+  function ringCall(c) {
+    activeCall = c; lastCall = (Date.now() - t0) / 1000; callsDone.push({ id: c.id, m: true });
+    ui(`<div class="callcard">${avatar(c.who)}<div class="flex-1 min-w-0"><b class="text-sm">${c.who}</b><div class="text-[11px] text-slate-400 truncate">${c.num} · llamada entrante</div></div><button class="ans" onclick="answerCall()">Aceptar</button><button class="rej" onclick="endCall()">Rechazar</button></div>`);
+    const r = () => { sfx('ok'); setTimeout(() => sfx('msg'), 180); }; r(); ringT = setInterval(r, 1400);
+  }
+  function answerCall() { clearInterval(ringT); playCall(activeCall.id); }
+  function endCall() { clearInterval(ringT); clearInterval(lineT); activeCall = null; ui(''); }
+  function playCall(id) {
+    clearInterval(ringT); clearInterval(lineT); const c = callBy(id), e = callsDone.find(x => x.id === id); if (e) e.m = false;
+    ui(`<div class="calldlg"><div class="flex items-center gap-3 mb-2">${avatar(c.who)}<div><b class="text-sm">${c.who}</b><div class="text-[11px] text-emerald-400 font-mono-tech">EN LLAMADA · ${c.num}</div></div></div><div id="call-lines"></div><button class="rej mt-2" onclick="endCall()">Colgar</button></div>`);
+    let i = 0; const box = () => document.getElementById('call-lines');
+    const nxt = () => { if (i >= c.lines.length) { clearInterval(lineT); return; } const [w, t] = c.lines[i++]; box().insertAdjacentHTML('beforeend', `<div class="cl ${w}">${w === 'y' ? '<b>Usted:</b> ' : ''}${t}</div>`); sfx('msg'); };
+    nxt(); lineT = setInterval(nxt, 2200);
+  }
+  function openCallLog() {
+    const rows = callsDone.map(x => { const c = callBy(x.id); return `<div class="row" style="cursor:default">${avatar(c.who)}<div class="flex-1"><b class="text-sm">${c.who}</b><div class="text-[11px] ${x.m ? 'text-red-400' : 'text-emerald-400'}">${x.m ? 'Perdida' : 'Atendida'} · ${c.num}</div></div><button class="ans" onclick="playCall('${c.id}')">${x.m ? 'Devolver' : 'Releer'}</button></div>`; }).join('') || '<p class="text-xs text-slate-400 p-3">Sin llamadas recibidas todavía.</p>';
+    ui(`<div class="calldlg"><div class="flex justify-between mb-2"><b class="text-sm">Registro de llamadas recibidas</b><button onclick="endCall()" class="text-slate-400 cursor-pointer">✕</button></div>${rows}</div>`);
+  }
+  function tickCalls() {
+    if (document.getElementById('boot').style.display !== 'none' || activeCall) return;
+    const el = (Date.now() - t0) / 1000; if (el - lastCall < 50) return;
+    const c = CALLS.find(c => !callsDone.some(x => x.id === c.id) && (c.at ? el >= c.at : c.when()));
+    if (c) ringCall(c);
+  }
+  setInterval(tickCalls, 2000);
+  function bootInit() {
+    try { if (sessionStorage.getItem('booted')) { document.getElementById('boot').style.display = 'none'; return; } } catch (e) {}
+    const L = ['SIGMA-OS v7.0 · núcleo cargado', 'Verificando certificado de la Dirección General de la Policía… OK', 'Enlace cifrado con Jefatura Superior de Andalucía Oriental… OK', 'Montando módulos: UFED · SIGMA-POL · BÓVEDA · SALA UDEV-02', 'Sumario 88-91-94/2026: acceso restringido']; let i = 0;
+    const t = setInterval(() => { if (i >= L.length) return clearInterval(t); document.getElementById('boot-log').insertAdjacentHTML('beforeend', `<div>› ${L[i++]}</div>`); sfx('msg'); }, 450);
+  }
+  function enterSystem() { document.getElementById('boot').style.display = 'none'; try { sessionStorage.setItem('booted', '1'); } catch (e) {} sfx('ok'); }
+
   const SAVE_KEY = 'marea_roja_v2';
   function saveState() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: state.unlockedDevices, a: state.unlockedAnexos, e: [...state.unlockedEvidence], c: [...state.discoveredCitizens], h: state.interrogationHistory, t: state.attempts || 0 }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: state.unlockedDevices, a: state.unlockedAnexos, e: [...state.unlockedEvidence], c: [...state.discoveredCitizens], h: state.interrogationHistory, t: state.attempts || 0, k: callsDone }));
     } catch (e) {}
   }
   function loadState() {
@@ -1555,7 +1604,7 @@
       const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (!v) return;
       Object.assign(state.unlockedDevices, v.d); Object.assign(state.unlockedAnexos, v.a);
       (v.e || []).forEach(x => state.unlockedEvidence.add(x)); (v.c || []).forEach(x => state.discoveredCitizens.add(x));
-      state.interrogationHistory = v.h || {}; state.attempts = v.t || 0;
+      state.interrogationHistory = v.h || {}; (v.k || []).forEach(x => callsDone.push(x)); state.attempts = v.t || 0;
       ['mateo', 'valeria'].forEach(k => { if (state.unlockedDevices[k]) { const b = document.getElementById('dev-btn-' + k); b.textContent = b.textContent.replace('🔒', '●'); } });
     } catch (e) {}
   }
@@ -1576,6 +1625,8 @@
   renderDiscoveredCitizens();
   refreshSuspectSelect();
   refreshEvidenceSelect();
+  ui('');
+  bootInit();
 </script>
 </body>
 </html>
