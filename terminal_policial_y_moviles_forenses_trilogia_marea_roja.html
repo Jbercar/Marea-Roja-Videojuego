@@ -109,11 +109,19 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
 @keyframes ringp{50%{box-shadow:0 0 0 6px rgba(56,189,248,.25)}}
 .ans,.rej{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#04111f;cursor:pointer}.ans{background:#25d366}.rej{background:#ef4444;color:#fff}
 .cl{font-size:12px;padding:7px 10px;border-radius:10px;margin:5px 0;max-width:90%}.cl.c{background:#19243b}.cl.y{background:#0c4a6e;margin-left:auto}
+
+.tactical-grid{background-image:radial-gradient(circle at 18% 8%,rgba(56,189,248,.09),transparent 40%),radial-gradient(circle at 85% 92%,rgba(239,68,68,.07),transparent 40%),radial-gradient(rgba(56,189,248,.06) 1px,transparent 1px);background-size:100% 100%,100% 100%,22px 22px}
+.wbar{display:flex;align-items:center;gap:7px;padding:7px 12px;margin-bottom:-6px;border-radius:10px 10px 0 0;background:linear-gradient(#1b2740,#121b30);border:1px solid #2b3d63;font:11px 'JetBrains Mono',monospace;color:#9fb4d9}
+.wbar i{width:9px;height:9px;border-radius:50%;display:inline-block}.wbar span{margin-left:8px}
+.bar{display:inline-block;width:110px;height:5px;background:#1e293b;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#38bdf8;transition:width .6s}
+.wave{display:flex;gap:2px;align-items:flex-end;height:16px}.wave i{width:3px;background:#25d366;animation:wv .8s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
+@keyframes wv{0%,100%{height:4px}50%{height:16px}}
 </style>
 </head>
 <body class="tactical-grid">
 
-  <div class="text-center text-[10px] tracking-[.3em] py-0.5 bg-red-900/70 text-red-100 font-mono-tech">CONFIDENCIAL · SUMARIO SECRETO · USO EXCLUSIVO POLICIAL</div>
+  <div id="strip" class="text-center text-[10px] tracking-[.3em] py-0.5 bg-red-900/70 text-red-100 font-mono-tech">CONFIDENCIAL · SUMARIO SECRETO · USO EXCLUSIVO POLICIAL</div>
   <!-- TOP STATUS BAR -->
   <header class="bg-[#050811] border-b border-[#1e293b] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
     <div class="flex items-center gap-3">
@@ -132,7 +140,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>ENLACE CIFRADO: ACTIVO</span>
       </div>
-      <div class="hidden lg:block text-right leading-tight text-[11px] text-slate-400"><div class="text-slate-200">Inspector Jefe · Carnet 117.482</div><div>Grupo de Homicidios · UDEV Málaga</div></div>
+      <div class="hidden lg:block text-right leading-tight text-[11px] text-slate-400"><div class="text-slate-200">Operador UDEV · Carnet 117.482</div><div>Sala de apoyo a unidades de campo</div></div>
+      <button onclick="toggleNotes()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-amber-500/40 text-amber-300 text-[11px] font-mono-tech cursor-pointer">📝 Bloc</button>
       <button onclick="openCallLog()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-sky-500/40 text-sky-300 text-[11px] font-mono-tech cursor-pointer">📞 Llamadas (<span id="call-count">0</span>)</button>
       <button onclick="resetCase()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-[#23314d] text-slate-400 hover:text-red-300 text-[11px] font-mono-tech cursor-pointer">Reiniciar caso</button>
       <div id="clock-display" class="px-3 py-1.5 rounded-md bg-[#0d1322] border border-[#23314d] text-sky-400">
@@ -141,6 +150,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
     </div>
   </header>
 
+  <div id="objective" class="flex flex-wrap items-center gap-3 px-4 py-1.5 text-[11px] font-mono-tech bg-[#0a1020] border-b border-[#1e293b] text-slate-300 shrink-0"></div>
   <!-- MAIN WORKSPACE -->
   <div class="flex flex-1 min-h-0 flex-col md:flex-row">
 
@@ -427,11 +437,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   </div>
 
 <div id="call-ui"></div>
+<div id="notepad" style="display:none;position:fixed;left:14px;bottom:14px;z-index:72;width:min(92vw,300px)" class="rounded-xl border border-amber-400/50 bg-[#2a2508] shadow-2xl"><div class="flex justify-between px-3 py-1.5 text-[11px] font-mono-tech text-amber-200 border-b border-amber-400/30"><span>BLOC DE NOTAS · Operador 117.482</span><button onclick="toggleNotes()" class="cursor-pointer">✕</button></div><textarea id="np-text" oninput="saveState()" class="w-full h-52 bg-transparent text-amber-100 text-xs p-3 font-mono-tech outline-none" placeholder="Apunte horas, matrículas, claves…"></textarea></div>
 <div id="boot" style="position:fixed;inset:0;z-index:80;background:#050811;display:flex;align-items:center;justify-content:center;padding:20px">
  <div class="w-full max-w-md font-mono-tech text-xs text-slate-300 space-y-4">
   <div class="flex items-center gap-3"><svg viewBox="0 0 24 24" class="w-12 h-12 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M12 7l1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z"/></svg><div><div class="text-sky-300 text-sm font-bold">CUERPO NACIONAL DE POLICÍA</div><div>Policía Judicial · UDEV Málaga · SIGMA-OS v7.0</div></div></div>
   <div id="boot-log" class="h-24 text-slate-400"></div>
-  <div class="border border-[#23314d] rounded-lg p-3 space-y-2 bg-[#0d1322]"><div>AGENTE: Inspector Jefe · Carnet 117.482</div><div>CLAVE: ••••••••••</div><button onclick="enterSystem()" class="w-full py-2 rounded bg-sky-500 text-slate-950 font-bold cursor-pointer">ACCEDER AL SISTEMA</button></div>
+  <div class="border border-[#23314d] rounded-lg p-3 space-y-2 bg-[#0d1322]"><input id="bu" placeholder="Usuario (escriba cualquier cosa)" class="w-full bg-[#070b14] border border-[#283859] rounded px-2 py-1.5" oninput="this.value='operador.117482'"/><input id="bp" type="password" placeholder="Clave" class="w-full bg-[#070b14] border border-[#283859] rounded px-2 py-1.5" oninput="this.value='xxxxxxxxxx'"/><button onclick="enterSystem()" class="w-full py-2 rounded bg-sky-500 text-slate-950 font-bold cursor-pointer">ACCEDER AL SISTEMA</button></div>
   <p class="text-[10px] text-slate-500">Acceso monitorizado y registrado. El uso indebido es delito.</p></div></div>
 <script>
   // =========================================================================
@@ -477,6 +488,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
 
   Object.assign(EVIDENCE_CATALOG, {
     ev_decantador: { id: 'ev_decantador', label: 'IND-MB01 · Decantador y copa: solo huellas de la víctima y la gobernanta; consumo hacia las 23:05h' },
+    ev_audi: { id: 'ev_audi', label: 'Fotogramas CCTV (Subinsp. Ruiz): Audi A4 gris 7194 LMX entra a las 21:45 y sale a las 22:44' },
     ev_gemelos: { id: 'ev_gemelos', label: 'IND-MB02 · Gemelos esmaltados con ADN del abogado de la naviera' },
     ev_vial: { id: 'ev_vial', label: 'IND-MB04 · Vial de limpia-plata con KCN (cuarto de calderas)' },
     ev_cctv: { id: 'ev_cctv', label: 'Centralita CCTV: corte CAM-02/03 de 22:58 a 23:38 con PIN Maestro #9901' }
@@ -1388,7 +1400,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
 
   Object.assign(INTERROGATION_SCRIPTS.hector.responses, {
     ev_gemelos: "Ya lo expliqué: me quité la chaqueta y los olvidé. Mi ADN en mis propios gemelos no prueba nada.",
-    ev_cctv: "No sé nada de cámaras ni de PINs. Pregunte a quien controla la garita."
+    ev_cctv: "No sé nada de cámaras ni de PINs. Pregunte a quien controla la garita.",
+    ev_audi: "Es mi coche y salí a las 22:44, como ya declaré. Eso no prueba nada más."
   });
   Object.assign(INTERROGATION_SCRIPTS.carlos.responses, {
     ev_cctv: "(Traga saliva) Ese PIN lo tengo yo, sí. Corté las cámaras a las 22:58 porque el señor Salgado me lo ordenó. Lo demás lo hizo él.",
@@ -1550,13 +1563,17 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   // Inicialización
   renderUfedViewport();
   const CALLS = [
-    { id: 'c1', at: 45, who: 'Cmdte. Ortega', num: 'Jefatura UDEV · ext. 2201', lines: [['c','Inspector, soy Ortega. El juez de guardia exige el informe conclusivo. Tres escenas, un hilo común: el San Telmo.'],['y','Entendido, comisario. Estoy cruzando móviles y atestados.'],['c','Los anexos están cifrados: las claves salen de los teléfonos y del dosier. Y no se fíe de las primeras declaraciones.']] },
-    { id: 'c2', at: 150, who: 'Elena Navarro', num: '+34 6•• •• 41 07', lines: [['c','(Llorando) Inspector, soy Elena. Arturo y yo hablábamos de divorcio, pero jamás le habría hecho daño.'],['y','Señora Navarro, ¿por qué me llama?'],['c','Mire a Sofía, la gobernanta. Era la única que le subía el coñac. Nunca me gustó esa mujer.']] },
-    { id: 'c3', at: 280, who: 'Número oculto', num: 'Sin identificar', lines: [['c','(Voz distorsionada) Dejen de perder el tiempo con el abogado. Ramón Domínguez, el de Gibraltar, llevaba meses queriendo ver muerto a Arturo.'],['y','¿Quién es usted? ¿Puede identificarse?'],['c','(Cuelga)']] },
-    { id: 'c4', when: () => state.unlockedDevices.mateo, who: 'Nuria Blanco', num: '+34 6•• •• 29 91', lines: [['c','Soy Nuria, la hermana de Mateo. Tenía miedo desde que murió Arturo Mendoza. ¿Hay alguna llamada rara en su teléfono?'],['y','Sí: Carlos Bermúdez, a las 00:38 de esa noche.'],['c','Ese nombre... Mateo lo mencionó. El de seguridad de Miramar.']] },
-    { id: 'c5', when: () => state.unlockedAnexos.A, who: 'Laboratorio Central', num: 'Criminalística · ext. 3310', lines: [['c','La huella palmar del marco de Estepona: varón con antecedentes portuarios en Algeciras.'],['y','¿Tiene nombre?'],['c','No sin que lo crucen ustedes en SIGMA-POL. Revisen antecedentes de 2009 en recinto portuario.']] },
-    { id: 'c6', at: 420, who: 'Ramón Domínguez', num: 'Fletamentos Gibraltar Ltd.', lines: [['c','Me dicen que mi nombre aparece en su investigación. Mi abogado les llamará, pero le adelanto algo: Héctor Salgado estuvo conmigo el sábado a las once de la noche, en mi casa del Paseo de Reding.'],['y','¿Está seguro de la hora?'],['c','Absolutamente. Héctor es incapaz de hacer daño a nadie.']] },
-    { id: 'c7', when: () => state.unlockedDevices.valeria, who: 'Isabel Crespo', num: '+34 6•• •• 40 11', lines: [['c','Inspector, soy la prima de Valeria. Tenía miedo, pero no de su socio: de un abogado de Marbella que no paraba de escribirle.'],['y','¿Le dio algún nombre?'],['c','Solo el apellido: Salgado.']] }
+    { id: 'c0', when: () => (Date.now() - t0) / 1000 > 6, who: 'Cmdte. Ortega', num: 'Director UDEV · ext. 2201', lines: [['c','Buenos días, operador. Soy Ortega. Bienvenido a la sala de apoyo: usted es los ojos de nuestros agentes tras la pantalla.'],['c','Tres muertos, tres juzgados y un mismo hilo: el San Telmo. Los agentes en campo le irán llamando. Revise móviles, SIGMA-POL y bóveda, y apunte todo en el bloc. Aquí no se fía uno de nadie.']] },
+    { id: 'c1', when: () => state.unlockedEvidence.has('ev_testamento'), who: 'Subinsp. Ruiz', num: 'Unidad de campo · Villa Miramar', give: ['ev_audi'], lines: [['c','Operador, soy Ruiz, en Villa Miramar. Le subo los fotogramas de la cancela: un Audi gris entra a las 21:45 y sale a las 22:44.'],['c','Necesito saber a quién pertenece la matrícula 7194 LMX.']], ask: [['Héctor Salgado',[['c','Recibido: el abogado de la naviera, el de los gemelos. Voy a por él.']]],['Elena Navarro',[['c','¿Elena? Ella salió a las 21:38 en el BMW. Revíselo otra vez, por favor.']]],['Aún no lo sé',[['c','Búsquelo en SIGMA-POL por la matrícula. Me quedo a la espera.']]]] },
+    { id: 'c2', when: () => state.discoveredCitizens.has('elena'), who: 'Elena Navarro', num: '+34 6•• •• 41 07', lines: [['c','(Llorando) Operador, me han dicho que han consultado mi ficha. Arturo y yo hablábamos de divorcio, pero jamás le habría hecho daño.'],['c','Mire a Sofía, la gobernanta. Era la única que le subía el coñac. Nunca me gustó esa mujer.']] },
+    { id: 'c3', when: () => state.discoveredCitizens.has('carlos'), who: 'Número oculto', num: 'Sin identificar', lines: [['c','(Voz distorsionada) Dejen en paz a Carlos, solo es un empleado. Ramón Domínguez, el de Gibraltar, llevaba meses queriendo ver muerto a Arturo.'],['c','(Cuelga)']] },
+    { id: 'c4', when: () => state.discoveredCitizens.has('ramon'), who: 'Ramón Domínguez', num: 'Fletamentos Gibraltar Ltd.', lines: [['c','Mi nombre aparece en su investigación. Mi abogado les llamará, pero le adelanto algo: Héctor Salgado estuvo conmigo el sábado a las once de la noche, en el Paseo de Reding.'],['c','Absolutamente seguro. Héctor es incapaz de hacer daño a nadie.']] },
+    { id: 'c5', when: () => state.unlockedDevices.mateo, who: 'Nuria Blanco', num: '+34 6•• •• 29 91', lines: [['c','Soy Nuria, la hermana de Mateo. Tenía miedo desde que murió Arturo Mendoza. ¿Hay alguna llamada rara en su teléfono?'],['y','Sí: Carlos Bermúdez, a las 00:38 de esa noche.'],['c','Ese nombre... Mateo lo mencionó. El de seguridad de Miramar.']] },
+    { id: 'c6', when: () => state.unlockedAnexos.C, who: 'Oficial Salas', num: 'Unidad de campo · Muelle de Poniente', lines: [['c','Salas, en la Nave 4. La caja forzada con palanca, el doble fondo vacío. Con el acta de 2008 que acaba de descifrar: ¿quién tenía más que perder si salía a la luz?']], ask: [['Héctor y Carlos',[['c','Los que cambiaron el manifiesto. Me cuadra. Seguimos.']]],['Marcos Tejada',[['c','Firmó certificados, pero está jubilado y sin intereses. No lo veo.']]],['Ramón Domínguez',[['c','Ni aparece en el acta de 2008. Descártelo de momento.']]]] },
+    { id: 'c7', when: () => state.unlockedAnexos.A, who: 'Laboratorio Central', num: 'Criminalística · ext. 3310', lines: [['c','La huella palmar del marco de Estepona: varón con antecedentes portuarios en Algeciras.'],['y','¿Tiene nombre?'],['c','No sin que lo crucen ustedes en SIGMA-POL. Revisen antecedentes de 2009 en recinto portuario.']] },
+    { id: 'c8', when: () => state.unlockedDevices.valeria, who: 'Isabel Crespo', num: '+34 6•• •• 40 11', lines: [['c','Soy la prima de Valeria. Tenía miedo, pero no de su socio: de un abogado de Marbella que no paraba de escribirle.'],['y','¿Le dio algún nombre?'],['c','Solo el apellido: Salgado.']] },
+    { id: 'c9', when: () => state.unlockedEvidence.size >= 4, who: 'Cmdte. Ortega', num: 'Director UDEV · ext. 2201', lines: [['c','Operador, el juez de Marbella llama cada hora. Use la Sala UDEV-02: confronte a cada sospechoso con una prueba concreta. Y ojo: se acusarán entre ellos.']] },
+    { id: 'c10', when: () => (state.interrogationHistory.hector || []).some(e => /Antenas/.test(e.text || '')), who: 'Cmdte. Ortega', num: 'Director UDEV · ext. 2201', lines: [['c','Héctor ya tiene abogado y no dice una palabra más. Carlos, en cambio, habla por los codos. Cada uno culpará al otro: decida con las pruebas y emita el auto.']] }
   ];
   const t0 = Date.now(); let activeCall = null, ringT = null, lineT = null, lastCall = 0; const callsDone = [];
   const ui = h => { document.getElementById('call-ui').innerHTML = h; document.getElementById('call-count').textContent = callsDone.length; };
@@ -1570,19 +1587,36 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   function endCall() { clearInterval(ringT); clearInterval(lineT); activeCall = null; ui(''); }
   function playCall(id) {
     clearInterval(ringT); clearInterval(lineT); const c = callBy(id), e = callsDone.find(x => x.id === id); if (e) e.m = false;
-    ui(`<div class="calldlg"><div class="flex items-center gap-3 mb-2">${avatar(c.who)}<div><b class="text-sm">${c.who}</b><div class="text-[11px] text-emerald-400 font-mono-tech">EN LLAMADA · ${c.num}</div></div></div><div id="call-lines"></div><button class="rej mt-2" onclick="endCall()">Colgar</button></div>`);
+    ui(`<div class="calldlg"><div class="flex items-center gap-3 mb-2">${avatar(c.who)}<div><b class="text-sm">${c.who}</b><div class="text-[11px] text-emerald-400 font-mono-tech">EN LLAMADA · ${c.num}</div></div><div class="wave ml-auto"><i></i><i></i><i></i><i></i></div></div><div class="text-[10px] text-slate-500 font-mono-tech">TRANSCRIPCIÓN EN VIVO</div><div id="call-lines" style="max-height:46vh;overflow:auto"></div><button class="rej mt-2" onclick="endCall()">Colgar</button></div>`);
     let i = 0; const box = () => document.getElementById('call-lines');
-    const nxt = () => { if (i >= c.lines.length) { clearInterval(lineT); return; } const [w, t] = c.lines[i++]; box().insertAdjacentHTML('beforeend', `<div class="cl ${w}">${w === 'y' ? '<b>Usted:</b> ' : ''}${t}</div>`); sfx('msg'); };
+    (c.give || []).forEach(g => { registerEvidence(g); box().insertAdjacentHTML('beforeend', `<div class="cl c">📎 Archivo recibido: ${EVIDENCE_CATALOG[g].label}</div>`); });
+    const nxt = () => { if (i >= c.lines.length) { clearInterval(lineT); if (c.ask) showAsk(c); return; } const [w, t] = c.lines[i++]; box().insertAdjacentHTML('beforeend', `<div class="cl ${w}">${w === 'y' ? '<b>Usted:</b> ' : ''}${t}</div>`); sfx('msg'); };
     nxt(); lineT = setInterval(nxt, 2200);
+  }
+  function showAsk(c) {
+    document.getElementById('call-lines').insertAdjacentHTML('beforeend', `<div id="call-ask" class="flex flex-wrap gap-1.5 mt-2">${c.ask.map((o, k) => `<button class="ans" onclick="pickAsk('${c.id}',${k})">${o[0]}</button>`).join('')}</div>`);
+  }
+  function pickAsk(id, k) {
+    const c = callBy(id), o = c.ask[k], box = document.getElementById('call-lines'); document.getElementById('call-ask').remove();
+    box.insertAdjacentHTML('beforeend', `<div class="cl y"><b>Usted:</b> ${o[0]}</div>`); let n = 0;
+    lineT = setInterval(() => { if (n >= o[1].length) return clearInterval(lineT); box.insertAdjacentHTML('beforeend', `<div class="cl c">${o[1][n++][1]}</div>`); sfx('msg'); }, 1500);
+  }
+  function toggleNotes() { const n = document.getElementById('notepad'); n.style.display = n.style.display === 'none' ? 'block' : 'none'; }
+  function refreshObjective() {
+    const el = document.getElementById('objective'); if (!el) return;
+    const d = state.unlockedDevices, an = Object.values(state.unlockedAnexos).filter(Boolean).length, ev = state.unlockedEvidence.size, tot = Object.keys(EVIDENCE_CATALOG).length, ci = state.discoveredCitizens.size;
+    const pct = Math.min(100, Math.round(((d.mateo ? 1 : 0) + (d.valeria ? 1 : 0) + an + Math.min(ev, tot) + Math.min(ci, 6)) / (5 + tot + 6) * 100));
+    const o = !d.mateo ? 'Acceder al terminal T-02 (Mateo Gálvez)' : !d.valeria ? 'Acceder al terminal T-03 (Valeria Gómez)' : an < 3 ? `Descifrar los anexos de la bóveda (${an}/3)` : ci < 4 ? 'Identificar a los implicados en SIGMA-POL' : ev < 5 ? 'Reunir y confrontar pruebas en la Sala UDEV-02' : 'Redactar el auto judicial';
+    el.innerHTML = `<span class="text-sky-400">OBJETIVO</span><span>${o}</span><span class="ml-auto">Progreso del caso ${pct}%</span><span class="bar"><i style="width:${pct}%"></i></span>`;
   }
   function openCallLog() {
     const rows = callsDone.map(x => { const c = callBy(x.id); return `<div class="row" style="cursor:default">${avatar(c.who)}<div class="flex-1"><b class="text-sm">${c.who}</b><div class="text-[11px] ${x.m ? 'text-red-400' : 'text-emerald-400'}">${x.m ? 'Perdida' : 'Atendida'} · ${c.num}</div></div><button class="ans" onclick="playCall('${c.id}')">${x.m ? 'Devolver' : 'Releer'}</button></div>`; }).join('') || '<p class="text-xs text-slate-400 p-3">Sin llamadas recibidas todavía.</p>';
     ui(`<div class="calldlg"><div class="flex justify-between mb-2"><b class="text-sm">Registro de llamadas recibidas</b><button onclick="endCall()" class="text-slate-400 cursor-pointer">✕</button></div>${rows}</div>`);
   }
   function tickCalls() {
-    if (document.getElementById('boot').style.display !== 'none' || activeCall) return;
-    const el = (Date.now() - t0) / 1000; if (el - lastCall < 50) return;
-    const c = CALLS.find(c => !callsDone.some(x => x.id === c.id) && (c.at ? el >= c.at : c.when()));
+    refreshObjective(); if (document.getElementById('boot').style.display !== 'none' || activeCall) return;
+    const el = (Date.now() - t0) / 1000; if (el - lastCall < 8) return;
+    const c = CALLS.find(c => !callsDone.some(x => x.id === c.id) && c.when());
     if (c) ringCall(c);
   }
   setInterval(tickCalls, 2000);
@@ -1596,7 +1630,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   const SAVE_KEY = 'marea_roja_v2';
   function saveState() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: state.unlockedDevices, a: state.unlockedAnexos, e: [...state.unlockedEvidence], c: [...state.discoveredCitizens], h: state.interrogationHistory, t: state.attempts || 0, k: callsDone }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: state.unlockedDevices, a: state.unlockedAnexos, e: [...state.unlockedEvidence], c: [...state.discoveredCitizens], h: state.interrogationHistory, t: state.attempts || 0, k: callsDone, n: (document.getElementById('np-text') || {}).value || '' }));
     } catch (e) {}
   }
   function loadState() {
@@ -1604,7 +1638,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
       const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (!v) return;
       Object.assign(state.unlockedDevices, v.d); Object.assign(state.unlockedAnexos, v.a);
       (v.e || []).forEach(x => state.unlockedEvidence.add(x)); (v.c || []).forEach(x => state.discoveredCitizens.add(x));
-      state.interrogationHistory = v.h || {}; (v.k || []).forEach(x => callsDone.push(x)); state.attempts = v.t || 0;
+      state.interrogationHistory = v.h || {}; (v.k || []).forEach(x => callsDone.push(x)); if (v.n) document.getElementById('np-text').value = v.n; state.attempts = v.t || 0;
       ['mateo', 'valeria'].forEach(k => { if (state.unlockedDevices[k]) { const b = document.getElementById('dev-btn-' + k); b.textContent = b.textContent.replace('🔒', '●'); } });
     } catch (e) {}
   }
@@ -1627,6 +1661,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   refreshEvidenceSelect();
   ui('');
   bootInit();
+  const WT = { ufed: 'UFED Reader 4PA — Extracciones lógicas', sigmapol: 'SIGMA-POL — Filiación y vehículos', anexos: 'Bóveda judicial — AES-256', interrogatorios: 'Sala UDEV-02 — ● REC', cierre: 'Juzgado de Instrucción — Auto' };
+  Object.keys(WT).forEach(k => { const e = document.getElementById('mod-' + k); if (e) e.insertAdjacentHTML('afterbegin', `<div class="wbar"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#22c55e"></i><span>${WT[k]}</span></div>`); });
+  const SL = ['CONFIDENCIAL · SUMARIO SECRETO · USO EXCLUSIVO POLICIAL', 'ESTA SALA ESTÁ GRABADA · LAS LLAMADAS SE ARCHIVAN', 'NO COMENTE EL SUMARIO FUERA DE LA UDEV', 'NO SE FÍE DE NADIE']; let si = 0;
+  setInterval(() => { document.getElementById('strip').textContent = SL[++si % SL.length]; }, 6000);
+  refreshObjective();
 </script>
 </body>
 </html>
