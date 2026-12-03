@@ -142,6 +142,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
       </div>
       <div class="hidden lg:block text-right leading-tight text-[11px] text-slate-400"><div class="text-slate-200">Operador UDEV · Carnet 117.482</div><div>Sala de apoyo a unidades de campo</div></div>
       <button onclick="toggleNotes()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-amber-500/40 text-amber-300 text-[11px] font-mono-tech cursor-pointer">📝 Bloc</button>
+      <button onclick="openFindings()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-emerald-500/40 text-emerald-300 text-[11px] font-mono-tech cursor-pointer">📋 Hallazgos</button>
       <button onclick="openCallLog()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-sky-500/40 text-sky-300 text-[11px] font-mono-tech cursor-pointer">📞 Llamadas (<span id="call-count">0</span>)</button>
       <button onclick="resetCase()" class="px-2.5 py-1.5 rounded-md bg-[#0d1322] border border-[#23314d] text-slate-400 hover:text-red-300 text-[11px] font-mono-tech cursor-pointer">Reiniciar caso</button>
       <div id="clock-display" class="px-3 py-1.5 rounded-md bg-[#0d1322] border border-[#23314d] text-sky-400">
@@ -1605,9 +1606,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   function refreshObjective() {
     const el = document.getElementById('objective'); if (!el) return;
     const d = state.unlockedDevices, an = Object.values(state.unlockedAnexos).filter(Boolean).length, ev = state.unlockedEvidence.size, tot = Object.keys(EVIDENCE_CATALOG).length, ci = state.discoveredCitizens.size;
-    const pct = Math.min(100, Math.round(((d.mateo ? 1 : 0) + (d.valeria ? 1 : 0) + an + Math.min(ev, tot) + Math.min(ci, 6)) / (5 + tot + 6) * 100));
-    const o = !d.mateo ? 'Acceder al terminal T-02 (Mateo Gálvez)' : !d.valeria ? 'Acceder al terminal T-03 (Valeria Gómez)' : an < 3 ? `Descifrar los anexos de la bóveda (${an}/3)` : ci < 4 ? 'Identificar a los implicados en SIGMA-POL' : ev < 5 ? 'Reunir y confrontar pruebas en la Sala UDEV-02' : 'Redactar el auto judicial';
-    el.innerHTML = `<span class="text-sky-400">OBJETIVO</span><span>${o}</span><span class="ml-auto">Progreso del caso ${pct}%</span><span class="bar"><i style="width:${pct}%"></i></span>`;
+    const fd = HALL.filter(h => state.found[h.id]).length, pct = Math.round(fd / HALL.length * 100);
+    const left = Math.max(0, DEAD - ((Date.now() - t0) / 60000 + state.pen)), rem = `${Math.floor(left / 60)}h ${String(Math.floor(left % 60)).padStart(2, '0')}m`;
+    document.querySelectorAll('.nav-btn').forEach(b => { b.style.opacity = state.act < (TABACT[b.dataset.tab] || 1) ? .4 : 1; });
+    el.innerHTML = `<span class="text-sky-400">ACTO ${state.act}</span><span>${ACT_T[state.act]}</span><span class="ml-auto text-amber-300">Plazo judicial ${rem}</span><span>Consultas ${state.searches}/${(state.act - 1) * 6}</span><span>Hallazgos ${fd}/${HALL.length} · ${pct}%</span><span class="bar"><i style="width:${pct}%"></i></span>`;
+    if (left <= 0 && !state.over) { state.over = true; ui('<div class="calldlg"><b class="text-red-400">PLAZO JUDICIAL AGOTADO</b><p class="text-xs my-2">El juez archiva la causa. Reinicie para intentarlo de nuevo.</p><button class="rej" onclick="resetCase()">Reiniciar caso</button></div>'); }
   }
   function openCallLog() {
     const rows = callsDone.map(x => { const c = callBy(x.id); return `<div class="row" style="cursor:default">${avatar(c.who)}<div class="flex-1"><b class="text-sm">${c.who}</b><div class="text-[11px] ${x.m ? 'text-red-400' : 'text-emerald-400'}">${x.m ? 'Perdida' : 'Atendida'} · ${c.num}</div></div><button class="ans" onclick="playCall('${c.id}')">${x.m ? 'Devolver' : 'Releer'}</button></div>`; }).join('') || '<p class="text-xs text-slate-400 p-3">Sin llamadas recibidas todavía.</p>';
@@ -1627,10 +1630,62 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   }
   function enterSystem() { document.getElementById('boot').style.display = 'none'; try { sessionStorage.setItem('booted', '1'); } catch (e) {} sfx('ok'); }
 
+  Object.assign(state, { act: 1, found: {}, pen: 0, searches: 0, over: false });
+  const DEAD = 36 * 60, TABACT = { sigmapol: 2, anexos: 3, interrogatorios: 4, cierre: 5 };
+  const ACT_T = { 1: 'Marbella · reconstruya la noche del 14/11 con el dosier y el móvil de Arturo', 2: 'Algeciras · SIGMA-POL y móvil de Mateo', 3: 'Estepona y bóveda · móvil de Valeria y anexos', 4: 'Sala UDEV-02 · confronte a los sospechosos', 5: 'Cierre · emita el auto judicial' };
+  const HALL = [
+    { id: 'h1', act: 1, q: '¿A qué hora salió de la finca el SUV BMW gris? (hhmm)', a: ['2138'], s: '21:38' },
+    { id: 'h2', act: 1, q: '¿Matrícula del turismo que entra a las 21:45?', a: ['7194lmx'], s: '7194 LMX' },
+    { id: 'h3', act: 1, q: '¿Nº de la tarjeta RFID que subió la bandeja del coñac?', a: ['3', '03'], s: '#03' },
+    { id: 'h4', act: 1, q: '¿Qué PIN se usó para cortar las cámaras CAM-02/03?', a: ['9901'], s: '9901' },
+    { id: 'h5', act: 1, q: '¿A qué hora (hhmm) bebió Arturo el coñac envenenado? (dé la hora central del laboratorio)', a: ['2303', '2304', '2305', '2306', '2307', '2308', '2309', '2310'], s: '≈ 23:05' },
+    { id: 'h6', act: 1, q: '¿Quién es el abogado cuyo ADN aparece en los gemelos? (nombre)', a: ['salgado', 'hector'], inc: 1, s: 'Héctor Salgado' },
+    { id: 'h7', act: 2, q: '¿Nombre completo del titular de la matrícula 7194 LMX? (SIGMA-POL)', a: ['salgado'], inc: 1, s: 'Héctor Salgado' },
+    { id: 'h8', act: 2, q: '¿A qué hora (hhmm) llamó Carlos Bermúdez a Mateo la noche del crimen?', a: ['0038'], s: '00:38' },
+    { id: 'h9', act: 2, q: '¿Cuántos euros pagó Navieras del Sur a Mateo el 9/11?', a: ['12500'], s: '12.500 €' },
+    { id: 'h10', act: 2, q: '¿En qué buque fue tripulante Carlos Bermúdez en 2008? (SIGMA-POL)', a: ['santelmo'], inc: 1, s: 'San Telmo' },
+    { id: 'h11', act: 3, q: '¿Cuántos euros se transfirieron desde Gibraltar a Carlos Bermúdez?', a: ['180000'], s: '180.000 €' },
+    { id: 'h12', act: 3, q: '¿A qué hora (hhmm) salía el vuelo de Valeria a Zúrich?', a: ['1130'], s: '11:30' },
+    { id: 'h13', act: 3, q: '¿Cuántos euros en efectivo llevaba Valeria en el bolso?', a: ['45000'], s: '45.000 €' },
+    { id: 'h14', act: 3, q: '¿A qué hora (hhmm) se reconecta el terminal de Héctor a la antena de Villa Miramar?', a: ['2256'], s: '22:56' },
+    { id: 'h15', act: 4, auto: 1, q: 'Confronte a Héctor Salgado con el volcado de antenas' },
+    { id: 'h16', act: 4, auto: 1, q: 'Confronte a Carlos Bermúdez con el extracto offshore' },
+    { id: 'h17', act: 4, auto: 1, q: 'Confronte a Sofía Montes con el decantador (IND-MB01)' }
+  ];
+  function toast(m) { const d = document.createElement('div'); d.textContent = m; d.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;background:#0c4a6e;border:1px solid #38bdf8;color:#e0f2fe;padding:8px 14px;border-radius:10px;font:12px 'JetBrains Mono',monospace;max-width:92vw"; document.body.appendChild(d); setTimeout(() => d.remove(), 3800); }
+  const addPen = m => { state.pen += m; };
+  function actDone() { return HALL.filter(h => h.act === state.act).every(h => state.found[h.id]); }
+  function advance() { if (state.act < 5 && actDone()) { state.act++; sfx('ok'); toast(`ACTO ${state.act} desbloqueado: ${ACT_T[state.act]}`); } }
+  function checkFinding(id) {
+    const h = HALL.find(x => x.id === id), v = normalizeText(document.getElementById('in-' + id).value).replace(/[^a-z0-9]/g, '');
+    if (v && h.a.some(a => h.inc ? v.includes(a) : v === a)) { state.found[id] = true; sfx('ok'); advance(); }
+    else { addPen(45); sfx('bad'); toast('No coincide con las diligencias (−45 min de plazo)'); }
+    openFindings();
+  }
+  function closeFindings() { document.getElementById('fnd').innerHTML = ''; }
+  function openFindings() {
+    const el = document.getElementById('fnd') || (() => { const d = document.createElement('div'); d.id = 'fnd'; document.body.appendChild(d); return d; })();
+    const rows = HALL.filter(h => h.act === state.act).map(h => h.auto ? `<div class="cl c">${state.found[h.id] ? '✔' : '○'} ${h.q} <i>(se registra en sala)</i></div>` : state.found[h.id] ? `<div class="cl c">✔ ${h.q} → <b>${h.s}</b></div>` : `<div class="mb-2"><div class="text-xs mb-1">${h.q}</div><div class="flex gap-1.5"><input id="in-${h.id}" class="flex-1 min-w-0 bg-[#070b14] border border-[#283859] rounded px-2 py-1 text-xs" onkeydown="if(event.key==='Enter')checkFinding('${h.id}')"/><button class="ans" onclick="checkFinding('${h.id}')">Validar</button></div></div>`).join('') || '<p class="text-xs">Todo reunido. Redacte el auto en el módulo Cierre.</p>';
+    el.innerHTML = `<div class="calldlg" style="left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(94vw,520px);max-height:80vh;overflow:auto"><div class="flex justify-between mb-2"><b class="text-sm">ACTO ${state.act} · Hallazgos por validar</b><button onclick="closeFindings()" class="text-slate-400 cursor-pointer">✕</button></div>${rows}<p class="text-[10px] text-slate-500 mt-2">Respuesta libre, sin pistas. Cada error resta 45 min del plazo judicial. Al completar el acto se desbloquea el siguiente.</p></div>`;
+  }
+  function autoFindings() {
+    const H = state.interrogationHistory, has = (k, r) => (H[k] || []).some(e => r.test(e.text || ''));
+    [['h15', 'hector', /Antenas/], ['h16', 'carlos', /Offshore/i], ['h17', 'sofia', /IND-MB01/]].forEach(([id, k, r]) => { if (!state.found[id] && has(k, r)) state.found[id] = true; });
+    if (state.act === 4) advance();
+  }
+  setInterval(autoFindings, 2000);
+  [[2, 'Operador, el juez autoriza SIGMA-POL (6 consultas) y el terminal T-02 de Mateo Gálvez. Elija bien a quién consulta: cada consulta cuesta tiempo del plazo.'], [3, 'Autorizados el terminal T-03 de Valeria y la bóveda de anexos. Le amplío las consultas a SIGMA-POL en 6.'], [4, 'Abra la Sala UDEV-02. Confronte con pruebas concretas: cada interrogatorio le cuesta tiempo y no sobra.'], [5, 'Lo tiene todo. Emita el auto judicial: un error le cuesta tres horas del plazo.']].forEach(([n, t]) => CALLS.push({ id: 'a' + n, when: () => state.act >= n, who: 'Cmdte. Ortega', num: 'Director UDEV · ext. 2201', lines: [['c', t]] }));
+  const _hs = handleSigmaSearch; handleSigmaSearch = function (e) { if (state.searches >= (state.act - 1) * 6) { e.preventDefault(); toast('Cuota de consultas agotada: complete los hallazgos del acto para ampliarla.'); return; } state.searches++; addPen(25); _hs(e); };
+  const _pin = unlockDevicePin; unlockDevicePin = function (e, k) { _pin(e, k); if (!state.unlockedDevices[k]) addPen(60); };
+  const _an = unlockAnexo; unlockAnexo = function (e, k) { _an(e, k); if (!state.unlockedAnexos[k]) addPen(90); };
+  const _ci = conductInterrogation; conductInterrogation = function () { addPen(45); _ci(); };
+  const _ev = evaluateJudicialClosing; evaluateJudicialClosing = function () { _ev(); if (!/MAREA ROJA RESUELTA/.test(document.getElementById('mod-cierre').innerText)) addPen(180); };
+  const _sd = selectDevice; selectDevice = function (k) { if (state.act < ({ mateo: 2, valeria: 3 }[k] || 1)) { toast('Terminal sin autorización judicial todavía. Complete los hallazgos del acto.'); return; } _sd(k); };
+  const _mt = switchMainTab; switchMainTab = function (k, b) { if (state.act < (TABACT[k] || 1)) { toast('Módulo bloqueado: complete los hallazgos del acto actual (📋).'); return; } _mt(k, b); };
   const SAVE_KEY = 'marea_roja_v2';
   function saveState() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: state.unlockedDevices, a: state.unlockedAnexos, e: [...state.unlockedEvidence], c: [...state.discoveredCitizens], h: state.interrogationHistory, t: state.attempts || 0, k: callsDone, n: (document.getElementById('np-text') || {}).value || '' }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ d: state.unlockedDevices, a: state.unlockedAnexos, e: [...state.unlockedEvidence], c: [...state.discoveredCitizens], h: state.interrogationHistory, t: state.attempts || 0, g: [state.act, state.found, state.pen, state.searches], k: callsDone, n: (document.getElementById('np-text') || {}).value || '' }));
     } catch (e) {}
   }
   function loadState() {
@@ -1638,7 +1693,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
       const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (!v) return;
       Object.assign(state.unlockedDevices, v.d); Object.assign(state.unlockedAnexos, v.a);
       (v.e || []).forEach(x => state.unlockedEvidence.add(x)); (v.c || []).forEach(x => state.discoveredCitizens.add(x));
-      state.interrogationHistory = v.h || {}; (v.k || []).forEach(x => callsDone.push(x)); if (v.n) document.getElementById('np-text').value = v.n; state.attempts = v.t || 0;
+      state.interrogationHistory = v.h || {}; (v.k || []).forEach(x => callsDone.push(x)); if (v.n) document.getElementById('np-text').value = v.n; if (v.g) { [state.act, state.found, state.pen, state.searches] = v.g; } state.attempts = v.t || 0;
       ['mateo', 'valeria'].forEach(k => { if (state.unlockedDevices[k]) { const b = document.getElementById('dev-btn-' + k); b.textContent = b.textContent.replace('🔒', '●'); } });
     } catch (e) {}
   }
@@ -1647,7 +1702,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;bac
   }
   const clockT0 = Date.now(), clockBase = new Date(2026, 10, 18, 9, 42, 10);
   setInterval(() => {
-    const t = new Date(clockBase.getTime() + Date.now() - clockT0), p = n => String(n).padStart(2, '0');
+    const t = new Date(clockBase.getTime() + (Date.now() - clockT0) + (state.pen || 0) * 60000), p = n => String(n).padStart(2, '0');
     document.getElementById('clock-display').textContent = `${p(t.getDate())}/${p(t.getMonth() + 1)}/${t.getFullYear()} · ${p(t.getHours())}:${p(t.getMinutes())}:${p(t.getSeconds())}`;
     saveState();
   }, 1000);
